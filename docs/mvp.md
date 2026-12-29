@@ -110,18 +110,22 @@ MVP의 완료 기준은 하나입니다. **평일 아침 9시 전에 모빌리�
 **검토·병합**
 - [x] 수집기 검사 통과 확인 (2026-12-30, ruff 통과, pytest 46건 통과): `cd collector && uv run ruff check . && uv run pytest`
 - [x] 화면 검사 통과 확인 (2026-12-30, lint 통과, 테스트 32건 통과, 빌드 성공): `cd web && npm run lint && npm test && npm run build`
-- [ ] Cursor에서 변경 내용 검토
+- [x] Cursor에서 변경 내용 검토 (2026-12-30, 사용자 확인)
 - [x] 새 세션에서 요구사항과 비교 검토 (2026-12-30, 별도 리뷰어 에이전트가 수행. 중간 지적 4건은 병합 전 수정)
   - Slack 요약을 웹 배포 뒤로 이동 (`main --notify`, `daily.yml`)
   - Slack 전송 실패는 경고만 남기고 배포를 실패시키지 않음
   - `test_main.py` 검증 강화, `fetch_page` 테스트 추가
-- [x] PR 생성 후 `main`에 병합
+- [x] PR 생성 후 `main`에 병합 (2026-12-30, PR #1)
 
 **운영 준비**
-- [ ] 공공데이터포털 API 키 발급, GitHub Secrets 등록
-- [ ] Slack Webhook 등록 (요약용, 실패 알림용)
-- [ ] GitHub Pages 활성화 및 사이트 주소 설정
-- [ ] 실제 API로 수동 1회 실행해 수집·키워드 매칭 결과 확인
+- [x] 공공데이터포털 API 키 발급, GitHub Secrets 등록
+- [x] Slack Webhook 등록 (요약용, 실패 알림용)
+- [x] GitHub Pages 활성화 및 사이트 주소 설정
+- [x] 로컬(국내 IP)에서 실제 API로 수집 1회 실행 (2026-12-30, 키워드 일치 41건: 용역 29, 물품 12)
+- [ ] GitHub Actions 러너에서 수집 성공 확인
+  - 2026-12-30 수동 실행에서 `RemoteDisconnected`(연결이 응답 없이 끊김)로 실패. 로컬은 정상이라 해외 IP 차단 가능성이 있다.
+  - 1단계 대응: User-Agent 지정, 연결 오류·5xx 3회 재시도, 오류 메시지에 오퍼레이션·페이지 기록. 이후에도 같은 오류면 구조 변경(한국 IP 실행 환경 등)을 상의한다.
+- [ ] Slack 요약 수신 확인, 링크가 웹 상세로 연결되는지 확인
 - [ ] 실제 Slack 요약 수신 확인, 링크가 웹 상세로 연결되는지 확인
 
 **완료 기준 확인**
