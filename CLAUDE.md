@@ -16,7 +16,8 @@
 ## 구현 시 주의사항
 - 키워드 매칭에서 `ITS`처럼 짧은 영문 키워드는 다른 단어 안에서도 걸리므로 단어 경계를 확인하는 규칙이 필요합니다.
 - MVP 데이터는 입찰공고(용역, 물품)뿐입니다. 사전규격, 발주계획, 조달요청, 점수화, AI 요약은 2차 이후 범위이므로 요청 없이 추가하지 않습니다.
-- 입찰공고 API는 BidPublicInfoService02를 쓴다. 조회는 최대 7일이다.
+- 입찰공고 API는 `https://apis.data.go.kr/1230000/ad/BidPublicInfoService02`를 쓴다. 용역은 `getBidPblancListInfoServc02`, 물품은 `getBidPblancListInfoThng02`다. 조회는 최대 7일이다.
+- 인증 오류는 HTTP 403(`SERVICE_KEY_IS_NOT_REGISTERED_ERROR`), 조회 범위 초과는 HTTP 200이지만 본문이 `resultCode` `07`이다. 응답 형식이 정상 응답과 다르므로 HTTP 상태만 보지 말고 본문도 검사한다.
 - 조회 시작 시각은 00:00으로 맞춘다. 날짜 8일에 걸치면 오류가 난다.
 - API 오류를 0건으로 처리하지 않는다. 실행을 실패시킨다.
 - 날짜와 시간은 Asia/Seoul 기준이다.

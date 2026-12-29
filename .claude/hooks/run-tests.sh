@@ -14,13 +14,13 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 fail=0
 output=""
 
-# 수집기 검사 (collector 디렉토리가 있을 때만)
-if [ -d collector ]; then
+# 수집기 검사 (collector/pyproject.toml이 있을 때만. fixtures만 있는 단계에서는 건너뛴다)
+if [ -f collector/pyproject.toml ]; then
   out=$(cd collector && uv run ruff check . && uv run pytest 2>&1) || { fail=1; output+=$'\n[collector 검사 실패]\n'"$out"; }
 fi
 
-# 화면 검사 (web 디렉토리가 있을 때만)
-if [ -d web ]; then
+# 화면 검사 (web/package.json이 있을 때만)
+if [ -f web/package.json ]; then
   out=$(cd web && npm run lint && npm test && npm run build 2>&1) || { fail=1; output+=$'\n[web 검사 실패]\n'"$out"; }
 fi
 

@@ -16,3 +16,8 @@ __pycache__/
 node_modules/
 .next/
 out/
+next-env.d.ts
+*.tsbuildinfo
+
+# 수집기가 만든 공고 데이터(빌드 때마다 새로 생성)
+web/data/
