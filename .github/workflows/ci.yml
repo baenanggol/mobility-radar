@@ -1,0 +1,55 @@
+# 푸시와 PR에서 CLAUDE.md의 검사 명령을 원격에서도 실행한다. 비밀 값은 쓰지 않는다.
+# 실제 API와 Slack은 호출하지 않고 fixtures만 쓴다.
+name: 검사
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_PYTHON: "3.12"
+
+jobs:
+  collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: collector/uv.lock
+      - name: 수집기 검사
+        working-directory: collector
+        run: uv run ruff check . && uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: 의존성 설치
+        working-directory: web
+        run: npm ci
+      # 빌드가 읽는 공고 데이터는 수집기가 만들지만, 검사에서는 실제 응답 기반 fixture를 쓴다.
+      - name: 빌드용 데이터 준비
+        working-directory: web
+        run: |
+          mkdir -p data
+          cp tests/fixtures/bids.json data/bids.json
+      - name: 화면 검사
+        working-directory: web
+        run: npm run lint && npm test && npm run build

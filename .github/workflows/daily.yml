@@ -1,0 +1,93 @@
+# 평일 07:00(KST)에 공고를 수집하고, 웹을 빌드해 GitHub Pages에 배포하고, Slack 요약을 보낸다.
+# cron은 UTC 기준이므로 일~목 22:00 UTC = 월~금 07:00 KST이다.
+name: 평일 수집·배포
+
+on:
+  schedule:
+    - cron: "0 22 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      notify:
+        description: "Slack으로 요약을 보낼지 여부 (첫 시험 실행은 끄는 것을 권장)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포가 겹치지 않게 한 번에 하나만 실행한다. 진행 중인 배포는 취소하지 않는다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  UV_PYTHON: "3.12"
+
+jobs:
+  collect-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      # 스케줄 실행은 항상 알리고, 수동 실행은 notify 입력을 따른다. 끄면 웹훅을 비워 저장만 한다.
+      SLACK_WEBHOOK_URL: ${{ (github.event_name != 'workflow_dispatch' || inputs.notify) && secrets.SLACK_WEBHOOK_URL || '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 사이트 주소 계산
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          repo="${repo,,}"
+          echo "SITE_URL=https://${owner}.github.io/${repo}" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_BASE_PATH=/${repo}" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: collector/uv.lock
+
+      # API 오류는 0건으로 처리하지 않는다. 실패하면 수집기가 Slack에 실패를 알리고 종료하므로
+      # 이후 단계(빌드·배포)는 실행되지 않는다.
+      - name: 공고 수집
+        id: collect
+        working-directory: collector
+        env:
+          G2B_SERVICE_KEY: ${{ secrets.G2B_SERVICE_KEY }}
+        run: uv run python -m collector.main --out ../web/data/bids.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: 웹 빌드
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/out
+
+      - name: 배포
+        id: deployment
+        uses: actions/deploy-pages@v5
+
+      # 수집은 성공했는데 빌드·배포가 실패한 경우만 알린다(수집 실패는 수집기가 이미 알린다).
+      - name: 빌드·배포 실패 알림
+        if: ${{ failure() && steps.collect.outcome == 'success' && env.SLACK_WEBHOOK_URL != '' }}
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -sS -X POST -H "Content-Type: application/json" \
+            --data "{\"text\":\"모빌리티 레이더 빌드·배포 실패: ${RUN_URL}\"}" \
+            "$SLACK_WEBHOOK_URL"
