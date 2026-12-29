@@ -1,0 +1,138 @@
+{
+  "generated_at": "2026-12-23T07:00:00+09:00",
+  "new_since": "2026-12-22T07:00:00+09:00",
+  "bids": [
+    {
+      "id": "R26BK01918613-000",
+      "kind": "thng",
+      "title": "로봇수술기 구입(재공고)",
+      "notice_org": "경북대학교병원",
+      "demand_org": "경북대학교병원",
+      "posted_at": "2026-12-22T08:40:44+09:00",
+      "close_at": "2026-12-28T10:00:00+09:00",
+      "budget": 766000000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918613&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01908891-000",
+      "kind": "thng",
+      "title": "[대학혁신] 좌석 배정 키오스크 구매",
+      "notice_org": "호서대학교",
+      "demand_org": "호서대학교",
+      "posted_at": "2026-12-22T08:39:43+09:00",
+      "close_at": "2026-12-31T10:00:00+09:00",
+      "budget": 33000000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01908891&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01917807-000",
+      "kind": "thng",
+      "title": "[진료재료]DERMABOND PRINEO 외 2128종",
+      "notice_org": "국립소방병원",
+      "demand_org": "국립소방병원",
+      "posted_at": "2026-12-22T08:37:48+09:00",
+      "close_at": null,
+      "budget": 0,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01917807&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01918598-000",
+      "kind": "servc",
+      "title": "2027년 서울로봇인공지능과학관 정보통신설비 연간 유지관리 및 성능점검 용역",
+      "notice_org": "서울특별시 서울시립과학관",
+      "demand_org": "서울특별시 서울시립과학관",
+      "posted_at": "2026-12-22T08:31:49+09:00",
+      "close_at": "2026-12-22T11:00:00+09:00",
+      "budget": 4309091,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918598&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01916047-001",
+      "kind": "thng",
+      "title": "[광주보훈병원]2027년 위생재료 구매_고시미만",
+      "notice_org": "한국보훈복지의료공단 광주보훈병원",
+      "demand_org": "한국보훈복지의료공단 광주보훈병원",
+      "posted_at": "2026-12-22T08:30:09+09:00",
+      "close_at": "2026-12-29T10:00:00+09:00",
+      "budget": 471484082,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01916047&bidPbancOrd=001"
+    },
+    {
+      "id": "R26BK01916594-000",
+      "kind": "thng",
+      "title": "2027학년도 금양중학교 운반위탁급식(벌크식) 납품업체 선정 입찰 공고",
+      "notice_org": "부산광역시동래교육청 금양중학교",
+      "demand_org": "부산광역시동래교육청 금양중학교",
+      "posted_at": "2026-12-22T08:22:53+09:00",
+      "close_at": "2027-01-13T10:00:00+09:00",
+      "budget": 7500,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01916594&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01918577-000",
+      "kind": "servc",
+      "title": "2027년 무인경비시스템 유지관리 용역",
+      "notice_org": "서울특별시 서울시립과학관",
+      "demand_org": "서울특별시 서울시립과학관",
+      "posted_at": "2026-12-22T08:15:40+09:00",
+      "close_at": "2026-12-22T15:00:00+09:00",
+      "budget": 4740000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918577&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01911275-000",
+      "kind": "servc",
+      "title": "2027학년도 홍대부중고 학생통학버스(순환셔틀) 용역 수의견적 제출 공고",
+      "notice_org": "서울특별시교육청 홍익대학교사범대학부속고등학교",
+      "demand_org": "서울특별시교육청 홍익대학교사범대학부속고등학교",
+      "posted_at": "2026-12-22T08:13:47+09:00",
+      "close_at": "2026-12-29T10:00:00+09:00",
+      "budget": 26801400,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01911275&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01918572-000",
+      "kind": "servc",
+      "title": "2027년 차도육교 승강기 8개소 유지관리용역",
+      "notice_org": "대전광역시",
+      "demand_org": "대전광역시 건설관리본부",
+      "posted_at": "2026-12-22T08:10:49+09:00",
+      "close_at": "2026-12-29T10:00:00+09:00",
+      "budget": 30456000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918572&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01918567-000",
+      "kind": "servc",
+      "title": "2027학년도 수원금호초등학교 방과후학교 프로그램 운영 용역",
+      "notice_org": "경기도교육청 경기도수원교육지원청 수원금호초등학교",
+      "demand_org": "경기도교육청 경기도수원교육지원청 수원금호초등학교",
+      "posted_at": "2026-12-22T08:08:06+09:00",
+      "close_at": "2027-01-12T15:00:00+09:00",
+      "budget": 210221000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918567&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01913402-000",
+      "kind": "servc",
+      "title": "2027학년도 인천부개서초등학교 방과후 프로그램 운영 용역 2단계(규격가격동시) 입찰공고",
+      "notice_org": "인천광역시북부교육청 인천부개서초등학교",
+      "demand_org": "인천광역시북부교육청 인천부개서초등학교",
+      "posted_at": "2026-12-22T07:56:21+09:00",
+      "close_at": "2027-01-12T10:00:00+09:00",
+      "budget": 271899000,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01913402&bidPbancOrd=000"
+    },
+    {
+      "id": "R26BK01916282-000",
+      "kind": "servc",
+      "title": "2027~2028년 수산물안전관리시스템 통합 유지관리",
+      "notice_org": "조달청 부산지방조달청",
+      "demand_org": "해양수산부 국립수산물품질관리원",
+      "posted_at": "2026-12-22T06:56:01+09:00",
+      "close_at": "2026-12-23T12:00:00+09:00",
+      "budget": 1583721160,
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01916282&bidPbancOrd=000"
+    }
+  ]
+}
