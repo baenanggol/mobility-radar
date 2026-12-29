@@ -1,4 +1,7 @@
+import io
 import json
+import urllib.error
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -9,6 +12,7 @@ from collector.sources.g2b import (
     G2BError,
     build_window,
     fetch_all,
+    fetch_page,
     parse_response,
 )
 
@@ -94,6 +98,80 @@ def test_페이지네이션으로_전체를_가져온다():
     bids = fetch_all("servc", now, fake_fetch_page, num_of_rows=50)
     assert calls == [1, 2, 3]
     assert len(bids) == 50 + 50 + 20
+
+
+class FakeResponse:
+    """urlopen이 돌려주는 응답을 흉내 낸다. 실제 네트워크는 쓰지 않는다."""
+
+    def __init__(self, raw: bytes):
+        self._raw = raw
+
+    def read(self):
+        return self._raw
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def raw_fixture(name):
+    return (FIXTURES / name).read_bytes()
+
+
+def test_fetch_page_정상_응답을_JSON으로_돌려준다(monkeypatch):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    raw = raw_fixture("g2b_servc_ok.json")
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: FakeResponse(raw))
+    body = fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    bids, _ = parse_response(body, "servc")
+    assert len(bids) == 50
+
+
+def test_fetch_page_HTTP_403도_본문을_읽어_오류로_판단한다(monkeypatch):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    raw = raw_fixture("g2b_error_invalid_key.json")
+
+    def forbidden(request, timeout):
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(raw))
+
+    monkeypatch.setattr(urllib.request, "urlopen", forbidden)
+    body = fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    with pytest.raises(G2BError, match="SERVICE_KEY_IS_NOT_REGISTERED_ERROR"):
+        parse_response(body, "servc")
+
+
+def test_fetch_page_JSON이_아닌_응답은_예외(monkeypatch):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda request, timeout: FakeResponse(b"<html>error</html>")
+    )
+    with pytest.raises(G2BError, match="JSON이 아닌 응답"):
+        fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+
+
+def test_fetch_page_서비스_키가_없으면_예외(monkeypatch):
+    monkeypatch.delenv("G2B_SERVICE_KEY", raising=False)
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda request, timeout: pytest.fail("호출하면 안 됨")
+    )
+    with pytest.raises(G2BError, match="G2B_SERVICE_KEY"):
+        fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+
+
+def test_fetch_page_인코딩된_키도_이중_인코딩하지_않는다(monkeypatch):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "abc%2Bdef")
+    urls = []
+
+    def capture(request, timeout):
+        urls.append(request.full_url)
+        return FakeResponse(raw_fixture("g2b_empty.json"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", capture)
+    fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    assert "serviceKey=abc%2Bdef" in urls[0]
+    assert "%252B" not in urls[0]
 
 
 def test_API_오류는_0건으로_처리하지_않고_실패():

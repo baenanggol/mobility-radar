@@ -19,6 +19,13 @@ def write_bids(path: Path, bids: list[Bid], now: datetime) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def read_bids(path: Path) -> tuple[list[Bid], datetime]:
+    """write_bids가 저장한 JSON을 읽어 공고 목록과 신규 기준 시각을 돌려준다."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    bids = [Bid(**item) for item in data["bids"]]
+    return bids, datetime.fromisoformat(data["new_since"])
+
+
 def _previous_run(now: datetime) -> datetime:
     """직전 평일 07:00(KST). 월요일이면 금요일이다."""
     day = now.astimezone(KST) - timedelta(days=1)
@@ -27,6 +34,9 @@ def _previous_run(now: datetime) -> datetime:
     return day.replace(hour=7, minute=0, second=0, microsecond=0)
 
 
-def select_new(bids: list[Bid], now: datetime) -> list[Bid]:
-    since = _previous_run(now)
+def select_since(bids: list[Bid], since: datetime) -> list[Bid]:
     return [bid for bid in bids if datetime.fromisoformat(bid.posted_at) >= since]
+
+
+def select_new(bids: list[Bid], now: datetime) -> list[Bid]:
+    return select_since(bids, _previous_run(now))

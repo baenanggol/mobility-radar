@@ -3,7 +3,7 @@ from datetime import datetime
 
 from collector.models import Bid
 from collector.sources.g2b import KST
-from collector.store import select_new, write_bids
+from collector.store import read_bids, select_new, write_bids
 
 
 def make_bid(bid_id, posted_at, kind="servc"):
@@ -54,6 +54,15 @@ def test_월요일_실행의_신규_기준은_금요일_07시(tmp_path):
     write_bids(path, [], datetime(2026, 12, 28, 7, 0, tzinfo=KST))
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["new_since"] == "2026-12-25T07:00:00+09:00"
+
+
+def test_저장한_JSON을_다시_읽는다(tmp_path):
+    path = tmp_path / "bids.json"
+    bids = [make_bid("B-000", "2026-12-24T09:00:00+09:00", kind="thng")]
+    write_bids(path, bids, datetime(2026, 12, 28, 7, 0, tzinfo=KST))
+    loaded, new_since = read_bids(path)
+    assert loaded == bids
+    assert new_since == datetime(2026, 12, 25, 7, 0, tzinfo=KST)
 
 
 def test_신규_기준은_직전_평일_07시_이후():
