@@ -1,3 +1,4 @@
+import http.client
 import io
 import json
 import urllib.error
@@ -7,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from collector.sources import g2b
 from collector.sources.g2b import (
     KST,
     G2BError,
@@ -172,6 +174,95 @@ def test_fetch_page_인코딩된_키도_이중_인코딩하지_않는다(monkeyp
     fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
     assert "serviceKey=abc%2Bdef" in urls[0]
     assert "%252B" not in urls[0]
+
+
+@pytest.fixture
+def sleeps(monkeypatch):
+    """재시도 대기를 실제로 하지 않고 기록만 한다."""
+    recorded = []
+    monkeypatch.setattr(g2b.time, "sleep", recorded.append)
+    return recorded
+
+
+def flaky_urlopen(failures, raw, calls):
+    """앞의 failures번은 연결을 끊고, 그 뒤에는 raw를 돌려준다."""
+
+    def fake(request, timeout):
+        calls.append(request)
+        if len(calls) <= failures:
+            raise http.client.RemoteDisconnected("Remote end closed connection without response")
+        return FakeResponse(raw)
+
+    return fake
+
+
+def test_fetch_page_User_Agent_헤더를_보낸다(monkeypatch):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    calls = []
+    monkeypatch.setattr(
+        urllib.request, "urlopen", flaky_urlopen(0, raw_fixture("g2b_empty.json"), calls)
+    )
+    fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    assert "Python-urllib" not in calls[0].get_header("User-agent")
+    assert calls[0].get_header("User-agent")
+
+
+def test_fetch_page_연결이_끊기면_재시도해서_성공한다(monkeypatch, sleeps):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    calls = []
+    monkeypatch.setattr(
+        urllib.request, "urlopen", flaky_urlopen(2, raw_fixture("g2b_servc_ok.json"), calls)
+    )
+    body = fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    assert len(parse_response(body, "servc")[0]) == 50
+    assert len(calls) == 3
+    assert len(sleeps) == 2  # 실패한 두 번 뒤에만 대기한다.
+
+
+def test_fetch_page_재시도를_모두_실패하면_어디서_실패했는지_담아_예외(monkeypatch, sleeps):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    calls = []
+    monkeypatch.setattr(urllib.request, "urlopen", flaky_urlopen(99, b"", calls))
+    with pytest.raises(G2BError) as info:
+        fetch_page("getBidPblancListInfoThng02", {"pageNo": 4})
+    message = str(info.value)
+    assert "getBidPblancListInfoThng02" in message
+    assert "pageNo=4" in message
+    assert "3회" in message
+    assert "RemoteDisconnected" in message
+    assert len(calls) == 3
+    assert len(sleeps) == 2  # 마지막 실패 뒤에는 대기하지 않는다.
+
+
+def test_fetch_page_서버_오류_5xx도_재시도한다(monkeypatch, sleeps):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    calls = []
+
+    def fake(request, timeout):
+        calls.append(request)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(request.full_url, 503, "Unavailable", {}, io.BytesIO(b""))
+        return FakeResponse(raw_fixture("g2b_empty.json"))
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake)
+    body = fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    assert parse_response(body, "servc")[1] == 0
+    assert len(calls) == 2
+
+
+def test_fetch_page_인증_오류_403은_재시도하지_않는다(monkeypatch, sleeps):
+    monkeypatch.setenv("G2B_SERVICE_KEY", "key")
+    raw = raw_fixture("g2b_error_invalid_key.json")
+    calls = []
+
+    def forbidden(request, timeout):
+        calls.append(request)
+        raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(raw))
+
+    monkeypatch.setattr(urllib.request, "urlopen", forbidden)
+    fetch_page("getBidPblancListInfoServc02", {"pageNo": 1})
+    assert len(calls) == 1
+    assert sleeps == []
 
 
 def test_API_오류는_0건으로_처리하지_않고_실패():
